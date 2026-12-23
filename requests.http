@@ -1,5 +1,9 @@
 ### All requests go through the API Gateway on :9000
 @gw = http://localhost:9000
+### Paste the "token" from a login response here:
+@token = PASTE-TOKEN-HERE
+
+### ---------- Public
 
 ### List all products
 GET {{gw}}/api/products
@@ -10,29 +14,64 @@ GET {{gw}}/api/products?category=electronics&page=0&size=5
 ### One product
 GET {{gw}}/api/products/1
 
+### Register a customer
+POST {{gw}}/api/auth/register
+Content-Type: application/json
+
+{"fullName": "Test Customer", "email": "customer@example.com", "password": "Password@123"}
+
+### Log in (customer) - copy "token" into @token above
+POST {{gw}}/api/auth/login
+Content-Type: application/json
+
+{"email": "customer@example.com", "password": "Password@123"}
+
+### Log in (demo admin, local only)
+POST {{gw}}/api/auth/login
+Content-Type: application/json
+
+{"email": "admin@shopsphere.dev", "password": "Admin@12345"}
+
+### ---------- Signed in
+
+### Who am I?
+GET {{gw}}/api/users/me
+Authorization: Bearer {{token}}
+
+### Place an order (prices come from product-service, not from here)
+POST {{gw}}/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"items": [{"productId": 2, "quantity": 1}, {"productId": 4, "quantity": 2}]}
+
+### Order more than is in stock: 409 Conflict, and nothing is reserved
+POST {{gw}}/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"items": [{"productId": 4, "quantity": 1}, {"productId": 3, "quantity": 10}]}
+
+### My orders
+GET {{gw}}/api/orders
+Authorization: Bearer {{token}}
+
+### No token: 401
+GET {{gw}}/api/orders
+
+### ---------- Admin only (use the admin token)
+
 ### Create a product
 POST {{gw}}/api/products
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{"sku": "HOME-MUG-003", "name": "Ceramic Coffee Mug", "description": "350 ml", "category": "home", "price": 349.00, "stockQuantity": 75}
+{"sku": "HOME-PLNT-004", "name": "Indoor Plant Pot", "description": "Ceramic, 20 cm", "category": "home", "price": 799.00, "stockQuantity": 40}
 
-### Same SKU again: 409 Conflict
-POST {{gw}}/api/products
+### Same request with a customer token: 403 Forbidden
+
+### The internal stock API is NOT reachable through the gateway (404)
+POST {{gw}}/internal/products/1/reserve
 Content-Type: application/json
 
-{"sku": "HOME-MUG-003", "name": "Duplicate", "category": "home", "price": 1, "stockQuantity": 1}
-
-### Invalid request: 400 with field errors
-POST {{gw}}/api/products
-Content-Type: application/json
-
-{"sku": "bad sku", "name": "", "category": "home", "price": -5, "stockQuantity": -1}
-
-### Update a product
-PUT {{gw}}/api/products/1
-Content-Type: application/json
-
-{"name": "Smartphone X12 (2026)", "description": "6.5\" AMOLED, 256 GB, 5G", "category": "electronics", "price": 26999.00, "stockQuantity": 40}
-
-### Direct call to the service (bypassing the gateway) - works locally, but clients should always use :9000
-GET http://localhost:8101/api/products/1
+{"quantity": 1}

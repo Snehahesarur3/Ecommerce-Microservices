@@ -13,7 +13,22 @@ spring:
               uri: lb://product-service          # "lb" = look up product-service in Eureka
               predicates:
                 - Path=/api/products/**
-            # Step 2+: user-service, order-service, payment-service routes go here
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/api/auth/**, /api/users/**
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders/**
+            # Step 4: payment-service
+            # Note: /internal/** (service-to-service APIs) is deliberately NOT routed, so clients can't reach it.
+
+security:
+  jwt:
+    # Must be the same value as in user-service. Local development value only.
+    secret: ${JWT_SECRET:local-dev-secret-change-me-0123456789-abcdefghijklmnopqrstuvwxyz}
+    issuer: shopsphere-user-service
 
 eureka:
   client:
@@ -29,4 +44,4 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
+        include: health,info

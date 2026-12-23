@@ -22,7 +22,9 @@
         <module>discovery-server</module>
         <module>api-gateway</module>
         <module>product-service</module>
-        <!-- Added in later steps: user-service, order-service, payment-service -->
+        <module>user-service</module>
+        <module>order-service</module>
+        <!-- Step 4: payment-service -->
     </modules>
 
     <properties>

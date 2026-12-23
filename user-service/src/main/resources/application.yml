@@ -1,0 +1,42 @@
+server:
+  port: 8102
+
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:postgresql://localhost:25432/user_db
+    username: ecom
+    password: ecom
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+
+security:
+  jwt:
+    # Shared with the API Gateway, which verifies the tokens. Must be at least 32 characters.
+    # Local development value only: set JWT_SECRET to a long random value anywhere else.
+    secret: ${JWT_SECRET:local-dev-secret-change-me-0123456789-abcdefghijklmnopqrstuvwxyz}
+    issuer: shopsphere-user-service
+    expiry-minutes: 120
+
+# Demo admin account, created on startup if it doesn't exist. Local development only.
+app:
+  admin:
+    email: ${ADMIN_EMAIL:admin@shopsphere.dev}
+    password: ${ADMIN_PASSWORD:Admin@12345}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: false
+    hostname: localhost
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
