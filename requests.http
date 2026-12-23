@@ -1,0 +1,38 @@
+### All requests go through the API Gateway on :9000
+@gw = http://localhost:9000
+
+### List all products
+GET {{gw}}/api/products
+
+### Filter by category, paged
+GET {{gw}}/api/products?category=electronics&page=0&size=5
+
+### One product
+GET {{gw}}/api/products/1
+
+### Create a product
+POST {{gw}}/api/products
+Content-Type: application/json
+
+{"sku": "HOME-MUG-003", "name": "Ceramic Coffee Mug", "description": "350 ml", "category": "home", "price": 349.00, "stockQuantity": 75}
+
+### Same SKU again: 409 Conflict
+POST {{gw}}/api/products
+Content-Type: application/json
+
+{"sku": "HOME-MUG-003", "name": "Duplicate", "category": "home", "price": 1, "stockQuantity": 1}
+
+### Invalid request: 400 with field errors
+POST {{gw}}/api/products
+Content-Type: application/json
+
+{"sku": "bad sku", "name": "", "category": "home", "price": -5, "stockQuantity": -1}
+
+### Update a product
+PUT {{gw}}/api/products/1
+Content-Type: application/json
+
+{"name": "Smartphone X12 (2026)", "description": "6.5\" AMOLED, 256 GB, 5G", "category": "electronics", "price": 26999.00, "stockQuantity": 40}
+
+### Direct call to the service (bypassing the gateway) - works locally, but clients should always use :9000
+GET http://localhost:8101/api/products/1

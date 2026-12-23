@@ -1,0 +1,18 @@
+services:
+  # One PostgreSQL server, but a SEPARATE database per service (database-per-service pattern).
+  # Port 25432 avoids clashing with your other projects on 5432 / 5433 / 15432.
+  postgres:
+    image: postgres:17
+    container_name: ecom-postgres
+    environment:
+      POSTGRES_USER: ecom
+      POSTGRES_PASSWORD: ecom
+      POSTGRES_DB: postgres
+    ports:
+      - "25432:5432"
+    volumes:
+      - ecom-pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  ecom-pgdata:

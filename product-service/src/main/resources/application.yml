@@ -1,0 +1,30 @@
+server:
+  port: 8101
+
+spring:
+  application:
+    name: product-service          # the name other services and the gateway use to find it in Eureka
+  datasource:
+    url: jdbc:postgresql://localhost:25432/product_db
+    username: ecom
+    password: ecom
+  jpa:
+    hibernate:
+      ddl-auto: none               # Flyway owns the schema
+    open-in-view: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    # Register as "localhost" so other services on this PC can always reach it.
+    # (Otherwise Eureka may pick a virtual network adapter IP, e.g. WSL/Docker's 172.x, which isn't reachable.)
+    prefer-ip-address: false
+    hostname: localhost
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
